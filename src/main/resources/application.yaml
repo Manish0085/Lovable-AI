@@ -1,3 +1,5 @@
+server:
+  port: 8090
 spring:
   application:
     name: lovable-ai
@@ -20,3 +22,9 @@ spring:
 jwt:
   secret-key: ${JWT_SECRET:qwertyuioplmnbvcxzasdfghjkopoiuytrewq}
   expiration: 1000*60*10
+
+stripe:
+  secret: ${STRIPE_SECRET:qwertyuioplkjhgfdsazxcvbnm}
+
+client:
+  url: {CLIENT_URL:http://localhost:8090}

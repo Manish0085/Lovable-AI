@@ -1,6 +1,7 @@
 package com.lovable.lovable_ai.controller;
 
 import com.lovable.lovable_ai.dto.subscription.*;
+import com.lovable.lovable_ai.service.PaymentProcessor;
 import com.lovable.lovable_ai.service.PlanService;
 import com.lovable.lovable_ai.service.SubscriptionService;
 import jakarta.validation.Valid;
@@ -23,6 +24,8 @@ public class BillingController {
     PlanService planService;
     SubscriptionService subscriptionService;
 
+    PaymentProcessor paymentProcessor;
+
     @GetMapping("/api/plans")
     public ResponseEntity<List<PlanResponse>> getAllPlans() {
         return ResponseEntity
@@ -31,22 +34,21 @@ public class BillingController {
 
     @GetMapping("/api/me/subscription")
     public ResponseEntity<SubscriptionResponse> getMySubscription() {
-        UUID userId = UUID.randomUUID();
+
         return ResponseEntity
-                .ok(planService.getMySubscription(userId));
+                .ok(subscriptionService.getMySubscription());
     }
 
-    @PostMapping("/api/stripe/checkout")
+    @PostMapping("/api/payments/checkout")
     public ResponseEntity<CheckoutResponse> createCheckoutResponse(@RequestBody @Valid CheckoutRequest request) {
-        UUID userId = UUID.randomUUID();
+
         return ResponseEntity
-                .ok(planService.createCheckoutSessionUrl(request, userId));
+                .ok(paymentProcessor.createCheckoutSessionUrl(request));
     }
 
-    @PostMapping("/api/stripe/portal")
+    @PostMapping("/api/payments/portal")
     public ResponseEntity<PortalResponse> openCustomerPortal(@RequestBody @Valid CheckoutRequest request) {
-        UUID userId = UUID.randomUUID();
         return ResponseEntity
-                .ok(planService.openCustomerPortal(userId));
+                .ok(paymentProcessor.openCustomerPortal());
     }
 }

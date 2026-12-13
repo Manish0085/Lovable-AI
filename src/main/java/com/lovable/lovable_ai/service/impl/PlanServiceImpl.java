@@ -20,25 +20,10 @@ public class PlanServiceImpl implements PlanService {
 
     ProjectRepository projectRepository;
     UserRepository userRepository;
-
-    @Override
     public List<PlanResponse> getAllActivePlans() {
 
         return null;
     }
 
-    @Override
-    public SubscriptionResponse getMySubscription(UUID userId) {
-        return null;
-    }
 
-    @Override
-    public CheckoutResponse createCheckoutSessionUrl(CheckoutRequest request, UUID userId) {
-        return null;
-    }
-
-    @Override
-    public PortalResponse openCustomerPortal(UUID userId) {
-        return null;
-    }
 }

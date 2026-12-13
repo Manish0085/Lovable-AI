@@ -8,9 +8,4 @@ import java.util.UUID;
 public interface PlanService {
     List<PlanResponse> getAllActivePlans();
 
-    SubscriptionResponse getMySubscription(UUID userId);
-
-    CheckoutResponse createCheckoutSessionUrl(CheckoutRequest request, UUID userId);
-
-    PortalResponse openCustomerPortal(UUID userId);
 }
