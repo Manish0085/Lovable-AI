@@ -19,7 +19,7 @@ public class Subscription {
     Plan plan;
 
     SubscriptionStatus status;
-    String stripeCustomerID;
+//    String stripeCustomerID;
     String stripeSubscriptionID;
     Instant currentPeriodStart;
     Instant currentPeriodEnd;

@@ -24,7 +24,10 @@ jwt:
   expiration: 1000*60*10
 
 stripe:
-  secret: ${STRIPE_SECRET:qwertyuioplkjhgfdsazxcvbnm}
+  api:
+    secret: ${STRIPE_API_SECRET:qwertyuioplkjhgfdsazxcvbnm}
+  webhook:
+    secret: ${STRIPE_WEBHOOK_SECRET:qwertyuioplkjhgfdsazxcvbnm}
 
 client:
   url: {CLIENT_URL:http://localhost:8090}
