@@ -27,12 +27,12 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     }
 
     @Override
-    public void updateSubscription(String subscriptionId
+    public void updateSubscription(String subscriptionId, SubscriptionStatus status, Instant periodStart, Instant periodEnd, Boolean cancelAtPeriodEnd, UUID planId) {
 
     }
 
     @Override
-    public void cancelSubscription(String subscriptionId
+    public void cancelSubscription(String subscriptionId) {
 
     }
 
