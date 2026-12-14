@@ -1,6 +1,7 @@
 package com.lovable.lovable_ai.service.impl;
 
 import com.lovable.lovable_ai.llm.PromptUtils;
+import com.lovable.lovable_ai.llm.advisors.FileTreeContextAdvisor;
 import com.lovable.lovable_ai.security.AuthUtil;
 import com.lovable.lovable_ai.service.AiGenerationService;
 import com.lovable.lovable_ai.service.ProjectFileService;
@@ -30,6 +31,7 @@ public class AiGenerationServiceImpl implements AiGenerationService {
     ChatClient chatClient;
     AuthUtil authUtil;
     ProjectFileService projectFileService;
+    FileTreeContextAdvisor fileTreeContextAdvisor;
 
     static Pattern FILE_TAG_PATTERN = Pattern.compile("<file path=\"([^\"]+)\">(.*?)</file>", Pattern.DOTALL);
     @Override
@@ -48,7 +50,11 @@ public class AiGenerationServiceImpl implements AiGenerationService {
                 .system(PromptUtils.CODE_GENERATION_SYSTEM_PROMPT)
                 .user(userMessage)
                 .advisors(
-                        advisorSpec -> advisorSpec.params(advisorParams)
+                        advisorSpec -> {
+                            advisorSpec.params(advisorParams);
+                            advisorSpec.advisors(fileTreeContextAdvisor);
+                        }
+
                 )
                 .stream()
                 .chatResponse()

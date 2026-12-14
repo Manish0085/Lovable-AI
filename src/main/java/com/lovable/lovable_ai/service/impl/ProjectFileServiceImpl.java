@@ -39,7 +39,7 @@ public class ProjectFileServiceImpl implements ProjectFileService {
     private String projectBucket;
 
     @Override
-    public List<FileNode> getFileTree(UUID projectId, UUID userID) {
+    public List<FileNode> getFileTree(UUID projectId) {
 
         List<ProjectFile> projectFiles = projectFileRepository.findByProjectId(projectId);
 

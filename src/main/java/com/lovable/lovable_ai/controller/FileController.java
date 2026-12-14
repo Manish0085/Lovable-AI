@@ -29,7 +29,7 @@ public class FileController {
     @GetMapping
     public ResponseEntity<List<FileNode>> getFileTree(@PathVariable UUID projectId) {
         UUID userID = UUID.randomUUID();
-        return ResponseEntity.ok(projectFileService.getFileTree(projectId, userID));
+        return ResponseEntity.ok(projectFileService.getFileTree(projectId));
     }
 
     @GetMapping("/{*path}")

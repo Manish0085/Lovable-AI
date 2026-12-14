@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ProjectFileService {
-    List<FileNode> getFileTree(UUID projectId, UUID userID);
+    List<FileNode> getFileTree(UUID projectId);
 
     FileContentResponse getFileContent(UUID projectId, String path, UUID userId);
 
