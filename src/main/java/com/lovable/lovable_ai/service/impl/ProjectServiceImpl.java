@@ -20,6 +20,7 @@ import com.lovable.lovable_ai.repository.UserRepository;
 import com.lovable.lovable_ai.security.AuthUtil;
 import com.lovable.lovable_ai.service.ProjectMemberService;
 import com.lovable.lovable_ai.service.ProjectService;
+import com.lovable.lovable_ai.service.ProjectTemplateService;
 import com.lovable.lovable_ai.service.SubscriptionService;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
@@ -44,6 +45,7 @@ public class ProjectServiceImpl implements ProjectService {
     ProjectMemberRepository projectMemberRepository;
     AuthUtil authUtil;
     SubscriptionService subscriptionService;
+    ProjectTemplateService projectTemplateService;
 
     @Override
     public ProjectResponse createProject(ProjectRequest request) {
@@ -76,6 +78,7 @@ public class ProjectServiceImpl implements ProjectService {
 
         projectMemberRepository.save(projectMember);
 
+        projectTemplateService.initializeProjectFromTemplate(project.getId());
 
         return projectMapper.toProjectResponse(project);
     }
