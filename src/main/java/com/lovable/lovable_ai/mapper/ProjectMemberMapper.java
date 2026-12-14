@@ -1,6 +1,5 @@
 package com.lovable.lovable_ai.mapper;
 
-import com.lovable.lovable_ai.constants.ProjectRole;
 import com.lovable.lovable_ai.dto.member.MemberResponse;
 import com.lovable.lovable_ai.entity.ProjectMember;
 import com.lovable.lovable_ai.entity.User;
@@ -10,12 +9,19 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface ProjectMemberMapper {
 
-    @Mapping(source = "id", target = "userId")
+    @Mapping(target = "id", source = "id")
+    @Mapping(target = "username", source = "username")
+    @Mapping(target = "name", source = "name")
+    @Mapping(target = "avatarUrl", source = "avatarUrl")
     @Mapping(target = "projectRole", constant = "OWNER")
+    @Mapping(target = "invitedAt", ignore = true)
     MemberResponse toProjectMemberResponseFromOwner(User owner);
 
-    @Mapping(target = "userId", source = "user.id")
-    @Mapping(target = "email", source = "user.email")
+    @Mapping(target = "id", source = "user.id")
+    @Mapping(target = "username", source = "user.username")
     @Mapping(target = "name", source = "user.name")
+    @Mapping(target = "avatarUrl", source = "user.avatarUrl")
+    @Mapping(target = "projectRole", source = "role")
+    @Mapping(target = "invitedAt", source = "createdAt")
     MemberResponse toProjectMemberResponseFromMember(ProjectMember projectMember);
 }
