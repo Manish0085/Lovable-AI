@@ -1,6 +1,7 @@
 package com.lovable.lovable_ai.repository;
 
 import com.lovable.lovable_ai.entity.Project;
+import com.lovable.lovable_ai.entity.ProjectFile;
 import com.lovable.lovable_ai.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -39,4 +40,8 @@ public interface ProjectRepository extends JpaRepository<Project, UUID>
             """)
     Optional<Project> findAccessibleProjectById(@Param("projectId") UUID projectId,
                                                 @Param("userId") UUID uuid);
+
+    Optional<ProjectFile> findByProjectIdAndPath(UUID projectId, String filePath);
+
+
 }

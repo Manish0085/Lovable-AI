@@ -15,6 +15,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @RequiredArgsConstructor
 @Entity
+@Builder
 public class ProjectFile {
 
     @Id
