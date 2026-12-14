@@ -2,13 +2,10 @@ package com.lovable.lovable_ai.controller;
 
 import com.lovable.lovable_ai.dto.project.file.FileContentResponse;
 import com.lovable.lovable_ai.dto.project.file.FileNode;
-import com.lovable.lovable_ai.dto.project.file.FileTreeResponse;
-import com.lovable.lovable_ai.service.FileService;
-import jakarta.validation.Valid;
+import com.lovable.lovable_ai.service.ProjectFileService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.apache.coyote.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,17 +24,17 @@ import java.util.UUID;
 @Validated
 public class FileController {
 
-    FileService fileService;
+    ProjectFileService projectFileService;
 
     @GetMapping
     public ResponseEntity<List<FileNode>> getFileTree(@PathVariable UUID projectId) {
         UUID userID = UUID.randomUUID();
-        return ResponseEntity.ok(fileService.getFileTree(projectId, userID));
+        return ResponseEntity.ok(projectFileService.getFileTree(projectId, userID));
     }
 
     @GetMapping("/{*path}")
     public ResponseEntity<FileContentResponse> getFile(@PathVariable UUID projectId, @PathVariable String path) {
         UUID userID = UUID.randomUUID();
-        return ResponseEntity.ok(fileService.getFileContent(projectId, path, userID));
+        return ResponseEntity.ok(projectFileService.getFileContent(projectId, path, userID));
     }
 }

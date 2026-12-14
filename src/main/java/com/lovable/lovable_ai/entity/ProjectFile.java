@@ -1,7 +1,10 @@
 package com.lovable.lovable_ai.entity;
 
+import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -11,14 +14,28 @@ import java.util.UUID;
 @Getter
 @AllArgsConstructor
 @RequiredArgsConstructor
+@Entity
 public class ProjectFile {
 
+    @Id
+    @GeneratedValue
     UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "project_id", nullable = false)
     Project project;
+
+    @Column(nullable = false)
     String path;
+
+
     String storageKey;
+
+    @CreationTimestamp
     Instant createdAt;
+
+    @UpdateTimestamp
     Instant updatedAt;
-    User createdBy;
-    User  updatedBy;
+//    User createdBy;
+//    User  updatedBy;
 }

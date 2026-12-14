@@ -6,8 +6,10 @@ import com.lovable.lovable_ai.dto.project.file.FileNode;
 import java.util.List;
 import java.util.UUID;
 
-public interface FileService {
+public interface ProjectFileService {
     List<FileNode> getFileTree(UUID projectId, UUID userID);
 
     FileContentResponse getFileContent(UUID projectId, String path, UUID userId);
+
+    void saveFile(UUID projectId, String filePath, String fileContent);
 }
