@@ -24,4 +24,11 @@ public interface ProjectMemberRepository extends JpaRepository<ProjectMember, Pr
             AND pm.id.userId = :userId
             """)
     Optional<ProjectRole> findRoleByProjectIdAndUserId(@Param("projectId") UUID projectId, @Param("userId") UUID userId);
+
+
+    @Query("""
+        SELECT COUNT(pm) FROM ProjectMember pm
+        WHERE pm.id.userId = :userId AND pm.role = 'OWNER'
+    """)
+    int countProjectOwnedByUser(@Param("userId") UUID userId);
 }

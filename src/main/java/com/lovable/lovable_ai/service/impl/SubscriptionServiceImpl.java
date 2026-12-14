@@ -11,6 +11,7 @@ import com.lovable.lovable_ai.entity.User;
 import com.lovable.lovable_ai.exception.ResourceNotFoundException;
 import com.lovable.lovable_ai.mapper.SubscriptionMapper;
 import com.lovable.lovable_ai.repository.PlanRepository;
+import com.lovable.lovable_ai.repository.ProjectMemberRepository;
 import com.lovable.lovable_ai.repository.SubscriptionRepository;
 import com.lovable.lovable_ai.repository.UserRepository;
 import com.lovable.lovable_ai.security.AuthUtil;
@@ -37,6 +38,9 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     SubscriptionMapper subscriptionMapper;
     PlanRepository planRepository;
     UserRepository userRepository;
+    ProjectMemberRepository projectMemberRepository;
+
+    Integer FREE_TIER_PROJECTS_ALLOWED = 1;
 
 
     @Override
@@ -145,6 +149,24 @@ public class SubscriptionServiceImpl implements SubscriptionService {
         subscription.setStatus(SubscriptionStatus.PAST_DUE);
         subscriptionRepository.save(subscription);
 //        notify user via mail
+    }
+
+    @Override
+    public boolean canCreateNewProject() {
+        UUID userId = authUtil.getCurrentUserId();
+        SubscriptionResponse currentSubscription = getMySubscription();
+        if (currentSubscription.plan() == null) {
+            return false;
+        }
+
+        int countOfOwnProject = projectMemberRepository.countProjectOwnedByUser(userId);
+
+        if (currentSubscription.plan() == null) {
+            return countOfOwnProject < FREE_TIER_PROJECTS_ALLOWED;
+        }
+
+        return currentSubscription.plan().maxProjects() < countOfOwnProject;
+
     }
 
     // Utility Methods

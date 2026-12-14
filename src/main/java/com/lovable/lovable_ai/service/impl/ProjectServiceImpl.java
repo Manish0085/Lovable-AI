@@ -11,6 +11,7 @@ import com.lovable.lovable_ai.entity.Project;
 import com.lovable.lovable_ai.entity.ProjectMember;
 import com.lovable.lovable_ai.entity.ProjectMemberId;
 import com.lovable.lovable_ai.entity.User;
+import com.lovable.lovable_ai.exception.BadRequestException;
 import com.lovable.lovable_ai.exception.ResourceNotFoundException;
 import com.lovable.lovable_ai.mapper.ProjectMapper;
 import com.lovable.lovable_ai.repository.ProjectMemberRepository;
@@ -19,6 +20,7 @@ import com.lovable.lovable_ai.repository.UserRepository;
 import com.lovable.lovable_ai.security.AuthUtil;
 import com.lovable.lovable_ai.service.ProjectMemberService;
 import com.lovable.lovable_ai.service.ProjectService;
+import com.lovable.lovable_ai.service.SubscriptionService;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -41,9 +43,14 @@ public class ProjectServiceImpl implements ProjectService {
     ProjectMapper projectMapper;
     ProjectMemberRepository projectMemberRepository;
     AuthUtil authUtil;
+    SubscriptionService subscriptionService;
 
     @Override
     public ProjectResponse createProject(ProjectRequest request) {
+        if (!subscriptionService.canCreateNewProject()) {
+            throw new BadRequestException("User cannot create a New Project with this plan, upgrade plan now");
+        }
+
         UUID userId = authUtil.getCurrentUserId();
 //        User owner = userRepository.findById(userId)
 //                .orElseThrow(() -> new ResourceNotFoundException("USER_ID", userId.toString()));
