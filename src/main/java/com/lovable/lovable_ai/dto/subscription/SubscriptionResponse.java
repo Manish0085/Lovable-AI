@@ -28,7 +28,7 @@ public record SubscriptionResponse(
                 format = "date-time",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
-        Instant periodEnd,
+        Instant currentPeriodEnd,
 
         @Schema(
                 description = "Number of AI tokens consumed so far in the current billing cycle",

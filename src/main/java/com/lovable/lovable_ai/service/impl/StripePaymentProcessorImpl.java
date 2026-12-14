@@ -6,6 +6,7 @@ import com.lovable.lovable_ai.dto.subscription.CheckoutResponse;
 import com.lovable.lovable_ai.dto.subscription.PortalResponse;
 import com.lovable.lovable_ai.entity.Plan;
 import com.lovable.lovable_ai.entity.User;
+import com.lovable.lovable_ai.exception.BadRequestException;
 import com.lovable.lovable_ai.exception.ResourceNotFoundException;
 import com.lovable.lovable_ai.repository.PlanRepository;
 import com.lovable.lovable_ai.repository.UserRepository;
@@ -87,7 +88,25 @@ public class StripePaymentProcessorImpl implements PaymentProcessor {
 
     @Override
     public PortalResponse openCustomerPortal() {
-        return null;
+        UUID userId = authUtil.getCurrentUserId();
+        User user = getUser(userId);
+
+        String stripeCustomerId = user.getStripeCustomerId();
+        if(stripeCustomerId == null || stripeCustomerId.isEmpty()) {
+            throw new BadRequestException("User does not have a Stripe Customer Id, userId: " + userId);
+        }
+
+        try {
+            var portalSession = com.stripe.model.billingportal.Session.create(
+                    com.stripe.param.billingportal.SessionCreateParams.builder()
+                            .setCustomer(stripeCustomerId)
+                            .setReturnUrl(frontendUrl)
+                            .build()
+            );
+            return new PortalResponse(portalSession.getUrl());
+        } catch (StripeException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
