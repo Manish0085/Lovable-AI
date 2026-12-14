@@ -2,6 +2,7 @@ package com.lovable.lovable_ai.service.impl;
 
 import com.lovable.lovable_ai.llm.PromptUtils;
 import com.lovable.lovable_ai.llm.advisors.FileTreeContextAdvisor;
+import com.lovable.lovable_ai.llm.tools.CodeGenerationTools;
 import com.lovable.lovable_ai.security.AuthUtil;
 import com.lovable.lovable_ai.service.AiGenerationService;
 import com.lovable.lovable_ai.service.ProjectFileService;
@@ -46,9 +47,12 @@ public class AiGenerationServiceImpl implements AiGenerationService {
 
         StringBuilder fullResponseBuffer = new StringBuilder();
 
+        CodeGenerationTools codeGenerationTool = new CodeGenerationTools(projectFileService, projectId);
+
         return chatClient.prompt()
                 .system(PromptUtils.CODE_GENERATION_SYSTEM_PROMPT)
                 .user(userMessage)
+                .tools(codeGenerationTool)
                 .advisors(
                         advisorSpec -> {
                             advisorSpec.params(advisorParams);

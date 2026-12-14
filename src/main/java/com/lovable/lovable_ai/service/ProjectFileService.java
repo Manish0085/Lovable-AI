@@ -9,7 +9,7 @@ import java.util.UUID;
 public interface ProjectFileService {
     List<FileNode> getFileTree(UUID projectId);
 
-    FileContentResponse getFileContent(UUID projectId, String path, UUID userId);
+    FileContentResponse getFileContent(UUID projectId, String path);
 
     void saveFile(UUID projectId, String filePath, String fileContent);
 }

@@ -35,6 +35,6 @@ public class FileController {
     @GetMapping("/{*path}")
     public ResponseEntity<FileContentResponse> getFile(@PathVariable UUID projectId, @PathVariable String path) {
         UUID userID = UUID.randomUUID();
-        return ResponseEntity.ok(projectFileService.getFileContent(projectId, path, userID));
+        return ResponseEntity.ok(projectFileService.getFileContent(projectId, path));
     }
 }
