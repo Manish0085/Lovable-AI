@@ -56,7 +56,7 @@ public class ProjectTemplateServiceImpl implements ProjectTemplateService {
                 String sourceKey = item.objectName();
 
                 String cleanPath = sourceKey.replaceFirst(TEMPLATE_NAME + "/", "");
-                String destKey = projectId + "/" + cleanPath;
+                String destKey = "project-" + projectId + "/" + cleanPath;
 
 
                 minioClient.copyObject(
