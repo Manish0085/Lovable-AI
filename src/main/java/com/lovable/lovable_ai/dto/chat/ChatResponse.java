@@ -19,7 +19,7 @@ public record ChatResponse (
         String content,
 
 
-        List<ChatEvent> events,
+        List<ChatEventResponse> events,
 
         MessageRole role,  // USER, ASSISTANT
 

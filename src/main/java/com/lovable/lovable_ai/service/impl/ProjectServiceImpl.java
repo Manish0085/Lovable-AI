@@ -86,21 +86,22 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public List<ProjectSummaryResponse> getUserProjects() {
         UUID userId = authUtil.getCurrentUserId();
-        return projectRepository.findAllAccessibleByUser(userId)
-                .stream()
-                .map(projectMapper::toProjectProjectSummaryResponse)
+        var projectWithRoles = projectRepository.findAllAccessibleByUser(userId);
+        return projectWithRoles.stream()
+                .map(p -> projectMapper.toProjectSummaryResponse(p.getProject(), p.getRole()))
                 .toList();
 
     }
 
     @Override
     @PreAuthorize("@security.canViewProject(#projectId)")
-    public ProjectResponse getUserProjectById(UUID projectId) {
+    public ProjectSummaryResponse getUserProjectById(UUID projectId) {
 
         UUID userId = authUtil.getCurrentUserId();
-        Project project = getAccessibleProjectById(projectId, userId);
+        var projectWithRole = projectRepository.findAccessibleProjectByIdWithRole(projectId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("PROJECT_NOT_FOUND", "Project not found with id: " + projectId));
 
-        return projectMapper.toProjectResponse(project);
+        return projectMapper.toProjectSummaryResponse(projectWithRole.getProject(), projectWithRole.getRole());
     }
 
 

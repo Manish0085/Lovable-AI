@@ -23,17 +23,17 @@ public class UsageController {
 
     UsageService usageService;
 
-    @GetMapping("/today")
-    public ResponseEntity<UsageTodayResponse> getTodayUsage() {
-        UUID userId = UUID.randomUUID();
-        return ResponseEntity.ok(usageService.getTodayUsageOfUser(userId));
+//    @GetMapping("/today")
+//    public ResponseEntity<UsageTodayResponse> getTodayUsage() {
+//        UUID userId = UUID.randomUUID();
+//        return ResponseEntity.ok(usageService.getTodayUsageOfUser(userId));
+//
+//    }
 
-    }
-
-    @GetMapping("/limit")
-    public ResponseEntity<PlanLimitResponse> getPlanLimits() {
-        UUID userId = UUID.randomUUID();
-        return ResponseEntity.ok(usageService.getCurrentSubscriptionLimitOfUser (userId));
-
-    }
+//    @GetMapping("/limit")
+//    public ResponseEntity<PlanLimitResponse> getPlanLimits() {
+//        UUID userId = UUID.randomUUID();
+//        return ResponseEntity.ok(usageService.getCurrentSubscriptionLimitOfUser (userId));
+//
+//    }
 }

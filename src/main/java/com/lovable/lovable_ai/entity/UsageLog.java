@@ -1,24 +1,36 @@
 package com.lovable.lovable_ai.entity;
 
+import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
-import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
-@FieldDefaults(level = AccessLevel.PRIVATE)
-@Setter
+@Entity
+@Table(
+        name = "usage_logs",
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = {"user_id", "date"})
+        }
+)
 @Getter
+@Setter
+@NoArgsConstructor
 @AllArgsConstructor
-@RequiredArgsConstructor
+@Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class UsageLog {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     UUID id;
-    User user;
-    Project project;
-    String action;
-    Integer tokensUSed;
-    Integer durationMs;
-    String metaData; // JSON of a {model_used, prompt_used}
-    Instant createdAt;
+
+    @Column(name = "user_id", nullable = false)
+    UUID userId;
+
+    @Column(nullable = false)
+    LocalDate date;
+
+    Integer tokensUsed;
 }

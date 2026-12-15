@@ -10,7 +10,7 @@ import java.util.UUID;
 public interface ProjectService {
     List<ProjectSummaryResponse> getUserProjects();
 
-    ProjectResponse getUserProjectById(UUID id);
+    ProjectSummaryResponse getUserProjectById(UUID id);
 
     ProjectResponse createProject(ProjectRequest request);
 

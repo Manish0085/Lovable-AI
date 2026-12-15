@@ -6,7 +6,8 @@ import com.lovable.lovable_ai.dto.subscription.UsageTodayResponse;
 import java.util.UUID;
 
 public interface UsageService {
-    UsageTodayResponse getTodayUsageOfUser(UUID userId);
 
-    PlanLimitResponse getCurrentSubscriptionLimitOfUser(UUID userId);
+    void recordTokenUsage(UUID userId, int actualTokens);
+
+    void checkDailyTokensUsage();
 }

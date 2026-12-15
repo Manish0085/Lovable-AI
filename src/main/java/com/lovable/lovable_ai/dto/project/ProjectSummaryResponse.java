@@ -1,5 +1,6 @@
 package com.lovable.lovable_ai.dto.project;
 
+import com.lovable.lovable_ai.constants.ProjectRole;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;
@@ -38,6 +39,8 @@ public record ProjectSummaryResponse(
                 format = "date-time",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
-        Instant updatedAt
+        Instant updatedAt,
+
+        ProjectRole role
 ) {
 }
