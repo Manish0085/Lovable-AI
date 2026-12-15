@@ -14,9 +14,9 @@ spring:
           temperature: 0.0
 
   datasource:
-    url: jdbc:postgresql://localhost:9000/testDb
-    username: testUser
-    password: password
+    url: ${DB_URL:jdbc:postgresql://localhost:9000/testDb}
+    username: ${DB_USERNAME:testUser}
+    password: ${DB_PASSWORD:password}
     driver-class-name: org.postgresql.Driver
 
   jpa:
