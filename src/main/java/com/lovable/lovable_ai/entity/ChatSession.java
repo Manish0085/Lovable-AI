@@ -14,6 +14,7 @@ import java.time.Instant;
 @Getter
 @AllArgsConstructor
 @RequiredArgsConstructor
+@Builder
 public class ChatSession {
 
     @Enumerated
