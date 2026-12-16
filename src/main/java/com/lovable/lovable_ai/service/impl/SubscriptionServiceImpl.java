@@ -159,7 +159,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             return false;
         }
 
-        int countOfOwnProject = projectMemberRepository.countProjectOwnedByUser(userId);
+        long countOfOwnProject = projectMemberRepository.countProjectOwnedByUser(userId);
 
         if (currentSubscription.plan() == null) {
             return countOfOwnProject < FREE_TIER_PROJECTS_ALLOWED;

@@ -1,14 +1,24 @@
+
 package com.lovable.lovable_ai.service.impl;
 
 import com.lovable.lovable_ai.constants.ChatEventType;
 import com.lovable.lovable_ai.constants.MessageRole;
-import com.lovable.lovable_ai.entity.*;
+import com.lovable.lovable_ai.entity.ChatEvent;
+import com.lovable.lovable_ai.entity.ChatMessage;
+import com.lovable.lovable_ai.entity.ChatSession;
+import com.lovable.lovable_ai.entity.ChatSessionId;
+import com.lovable.lovable_ai.entity.Project;
+import com.lovable.lovable_ai.entity.User;
 import com.lovable.lovable_ai.exception.ResourceNotFoundException;
 import com.lovable.lovable_ai.llm.LlmResponseParser;
 import com.lovable.lovable_ai.llm.PromptUtils;
 import com.lovable.lovable_ai.llm.advisors.FileTreeContextAdvisor;
 import com.lovable.lovable_ai.llm.tools.CodeGenerationTools;
-import com.lovable.lovable_ai.repository.*;
+import com.lovable.lovable_ai.repository.ChatEventRepository;
+import com.lovable.lovable_ai.repository.ChatMessageRepository;
+import com.lovable.lovable_ai.repository.ChatSessionRepository;
+import com.lovable.lovable_ai.repository.ProjectRepository;
+import com.lovable.lovable_ai.repository.UserRepository;
 import com.lovable.lovable_ai.security.AuthUtil;
 import com.lovable.lovable_ai.service.AiGenerationService;
 import com.lovable.lovable_ai.service.ProjectFileService;
@@ -22,17 +32,23 @@ import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
-import reactor.core.scheduler.Scheduler;
 import reactor.core.scheduler.Schedulers;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
+/**
+ * Service responsible for AI-powered project code generation.
+ *
+ * Handles AI streaming, chat session management, conversation persistence,
+ * generated file processing, and token usage tracking.
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -51,16 +67,27 @@ public class AiGenerationServiceImpl implements AiGenerationService {
     ChatEventRepository chatEventRepository;
     UsageService usageService;
 
-    static Pattern FILE_TAG_PATTERN = Pattern.compile("<file path=\"([^\"]+)\">(.*?)</file>", Pattern.DOTALL);
-
-
+    /**
+     * Streams an AI-generated response for a project.
+     *
+     * @param userMessage user prompt
+     * @param projectId project identifier
+     * @return streaming AI response
+     */
     @Override
     @PreAuthorize("@security.canEditProject(#projectId)")
     public Flux<String> streamResponse(String userMessage, UUID projectId) {
-        usageService.checkDailyTokensUsage();
 
         UUID userId = authUtil.getCurrentUserId();
-        ChatSession chatSession = createChatSessionIfNotExists(projectId, userId);
+
+        log.info("Starting AI generation for project: {}", projectId);
+
+        // Check the user's daily token allowance before starting generation.
+        usageService.checkDailyTokensUsage();
+
+        ChatSession chatSession =
+                createChatSessionIfNotExists(projectId, userId);
+
         Map<String, Object> advisorParams = Map.of(
                 "userId", userId,
                 "projectId", projectId
@@ -68,145 +95,299 @@ public class AiGenerationServiceImpl implements AiGenerationService {
 
         StringBuilder fullResponseBuffer = new StringBuilder();
 
-        CodeGenerationTools codeGenerationTool = new CodeGenerationTools(projectFileService, projectId);
+        CodeGenerationTools codeGenerationTool =
+                new CodeGenerationTools(projectFileService, projectId);
 
-        AtomicReference<Long> startTime = new AtomicReference<>(System.currentTimeMillis());
-        AtomicReference<Long> endTime = new AtomicReference<>(0L);
+        long startTime = System.nanoTime();
+
+        AtomicLong firstTokenTime = new AtomicLong(0L);
         AtomicReference<Usage> usageRef = new AtomicReference<>();
 
         return chatClient.prompt()
                 .system(PromptUtils.CODE_GENERATION_SYSTEM_PROMPT)
                 .user(userMessage)
                 .tools(codeGenerationTool)
-                .advisors(
-                        advisorSpec -> {
-                            advisorSpec.params(advisorParams);
-                            advisorSpec.advisors(fileTreeContextAdvisor);
-                        }
-
-                )
+                .advisors(advisorSpec -> {
+                    advisorSpec.params(advisorParams);
+                    advisorSpec.advisors(fileTreeContextAdvisor);
+                })
                 .stream()
                 .chatResponse()
-                .doOnNext(response -> {
-                    String content = response.getResult().getOutput().getText();
 
-                    if (content != null && !content.isEmpty() && endTime.get() == 0) { // First not-empty chunk is recieved
-                        endTime.set(System.currentTimeMillis());
+                // Capture response metadata and generated content.
+                .doOnNext(response -> {
+
+                    if (response == null || response.getResult() == null
+                            || response.getResult().getOutput() == null) {
+                        return;
                     }
 
-                    if (response.getMetadata().getUsage() != null) {
+                    String content = response.getResult()
+                            .getOutput()
+                            .getText();
+
+                    if (content != null && !content.isEmpty()) {
+
+                        firstTokenTime.compareAndSet(
+                                0L,
+                                System.nanoTime()
+                        );
+
+                        fullResponseBuffer.append(content);
+                    }
+
+                    if (response.getMetadata() != null
+                            && response.getMetadata().getUsage() != null) {
+
                         usageRef.set(response.getMetadata().getUsage());
                     }
-                    fullResponseBuffer.append(content);
                 })
-                .doOnComplete(() -> {
-                    Schedulers.boundedElastic().schedule(() -> {
-//                        parseAndSaveFiles(fullResponseBuffer.toString(), projectId);
 
-                        long duration = (endTime.get() - startTime.get())/1000;
-                        finalizeChats(userMessage, chatSession, fullResponseBuffer.toString(), duration, usageRef.get());
-                    });
+                // Convert AI responses into strings for the frontend.
+//                .map(response -> {
+//                    if (response == null
+//                            || response.getResult() == null
+//                            || response.getResult().getOutput() == null) {
+//                        return null;
+//                    }
+//
+//                    return response.getResult().getOutput().getText();
+//                })
+
+                .mapNotNull(response -> {
+                    if (response.getResult() == null
+                            || response.getResult().getOutput() == null) {
+                        return null;
+                    }
+
+                    return response.getResult().getOutput().getText();
                 })
-                .doOnError(error -> log.error("Error  during Streaming for project: {}", projectId))
-                .map(response -> Objects.requireNonNull(response.getResult().getOutput().getText()));
+
+
+                .filter(Objects::nonNull)
+
+                // Persist the conversation before completing the stream.
+                .concatWith(
+                        Flux.defer(() -> {
+
+                            long endTime = System.nanoTime();
+
+                            long duration = TimeUnit.NANOSECONDS.toSeconds(
+                                    endTime - startTime
+                            );
+
+                            long firstTokenLatency = firstTokenTime.get() == 0L
+                                    ? 0L
+                                    : TimeUnit.NANOSECONDS.toMillis(
+                                    firstTokenTime.get() - startTime
+                            );
+
+                            finalizeChats(
+                                    userMessage,
+                                    chatSession,
+                                    fullResponseBuffer.toString(),
+                                    duration,
+                                    usageRef.get()
+                            );
+
+                            log.info(
+                                    "AI generation completed for project: {}. Duration: {} seconds, first token latency: {} ms",
+                                    projectId,
+                                    duration,
+                                    firstTokenLatency
+                            );
+
+                            return Flux.<String>empty();
+                        }).subscribeOn(Schedulers.boundedElastic())
+                )
+
+                .doOnError(error ->
+                        log.error(
+                                "AI generation failed for project: {}",
+                                projectId,
+                                error
+                        )
+                )
+
+                .doOnCancel(() ->
+                        log.warn(
+                                "AI generation stream cancelled for project: {}",
+                                projectId
+                        )
+                );
     }
 
-    private void finalizeChats(String userMessage, ChatSession chatSession, String fullText, Long duration, Usage usage)  {
-        UUID projectId = chatSession.getProject().getId();
+    /**
+     * Persists the user message, assistant response, generated events,
+     * generated files, and AI token usage.
+     *
+     * @param userMessage original user prompt
+     * @param chatSession associated chat session
+     * @param fullText complete assistant response
+     * @param duration generation duration in seconds
+     * @param usage AI token usage metadata
+     */
+    private void finalizeChats(
+            String userMessage,
+            ChatSession chatSession,
+            String fullText,
+            Long duration,
+            Usage usage
+    ) {
 
-        if (usage != null) {
-            int totalTokens = usage.getTotalTokens();
-            usageService.recordTokenUsage(chatSession.getUser().getId(), totalTokens);
+        UUID projectId = chatSession.getProject().getId();
+        UUID userId = chatSession.getUser().getId();
+
+        int promptTokens = usage != null && usage.getPromptTokens() != null
+                ? usage.getPromptTokens()
+                : 0;
+
+        int completionTokens = usage != null
+                && usage.getCompletionTokens() != null
+                ? usage.getCompletionTokens()
+                : 0;
+
+        int totalTokens = usage != null && usage.getTotalTokens() != null
+                ? usage.getTotalTokens()
+                : 0;
+
+        log.debug(
+                "Persisting AI conversation for project: {} and user: {}",
+                projectId,
+                userId
+        );
+
+        // Record token usage when metadata is available.
+        if (usage != null && totalTokens > 0) {
+            usageService.recordTokenUsage(userId, totalTokens);
         }
 
+        // Persist user message.
         chatMessageRepository.save(
                 ChatMessage.builder()
                         .chatSession(chatSession)
                         .role(MessageRole.USER)
                         .content(userMessage)
-                        .tokensUsed(usage.getPromptTokens())
+                        .tokensUsed(promptTokens)
                         .build()
         );
 
+        // Persist the actual assistant response.
         ChatMessage assistantChatMessage = ChatMessage.builder()
                 .role(MessageRole.ASSISTANT)
-                .content("Assistant Message here...")
+                .content(fullText)
                 .chatSession(chatSession)
-                .tokensUsed(usage.getCompletionTokens())
+                .tokensUsed(completionTokens)
                 .build();
 
-        assistantChatMessage = chatMessageRepository.save(assistantChatMessage);
+        assistantChatMessage =
+                chatMessageRepository.save(assistantChatMessage);
 
-        List<ChatEvent> chatEventList = llmResponseParser.parseChatEvents(fullText, assistantChatMessage);
-        chatEventList.addFirst(ChatEvent.builder()
-                .type(ChatEventType.THOUGHT)
-                .chatMessage(assistantChatMessage)
-                .content("Thought for duration " + duration)
-                .sequenceOrder(0)
-                .build()
+        // Parse structured events from the assistant response.
+        List<ChatEvent> chatEventList = new ArrayList<>(
+                llmResponseParser.parseChatEvents(
+                        fullText,
+                        assistantChatMessage
+                )
         );
 
+        // Add generation metadata as an event.
+        chatEventList.addFirst(
+                ChatEvent.builder()
+                        .type(ChatEventType.THOUGHT)
+                        .chatMessage(assistantChatMessage)
+                        .content("Generation completed in " + duration + " seconds")
+                        .sequenceOrder(0)
+                        .build()
+        );
 
+        // Persist generated files.
         chatEventList.stream()
-                .filter(e -> e.getType() == ChatEventType.FILE_EDIT)
-                .forEach(e -> projectFileService.saveFile(projectId, e.getFilePath(), e.getContent()));
+                .filter(event -> event.getType() == ChatEventType.FILE_EDIT)
+                .forEach(event -> {
 
+                    if (event.getFilePath() == null
+                            || event.getFilePath().isBlank()) {
+
+                        log.warn(
+                                "Skipping generated file event with missing path for project: {}",
+                                projectId
+                        );
+
+                        return;
+                    }
+
+                    projectFileService.saveFile(
+                            projectId,
+                            event.getFilePath(),
+                            event.getContent()
+                    );
+                });
+
+        // Persist all chat events.
         chatEventRepository.saveAll(chatEventList);
+
+        log.info(
+                "Chat conversation persisted successfully for project: {}",
+                projectId
+        );
     }
 
-    private ChatSession createChatSessionIfNotExists(UUID projectId, UUID userId) {
-        ChatSessionId chatSessionId = new ChatSessionId(projectId, userId);
+    /**
+     * Retrieves an existing chat session or creates a new one.
+     *
+     * @param projectId project identifier
+     * @param userId user identifier
+     * @return existing or newly created chat session
+     */
+    private ChatSession createChatSessionIfNotExists(
+            UUID projectId,
+            UUID userId
+    ) {
 
-        ChatSession chatSession = chatSessionRepository.findById(chatSessionId).orElse(null);
+        ChatSessionId chatSessionId =
+                new ChatSessionId(projectId, userId);
 
-        if (chatSession == null) {
-            Project project = projectRepository.findById(projectId)
-                    .orElseThrow(() -> new ResourceNotFoundException("PROJECT_NOT_FOUND", "Project not found with "+projectId));
+        return chatSessionRepository.findById(chatSessionId)
+                .orElseGet(() -> {
 
-            User user = userRepository.findById(userId)
-                    .orElseThrow(() -> new ResourceNotFoundException("USER_NOT_FOUND", "User not found with "+userId));
+                    log.debug(
+                            "Creating chat session for project: {} and user: {}",
+                            projectId,
+                            userId
+                    );
 
-            chatSession = ChatSession.builder()
-                    .id(chatSessionId)
-                    .project(project)
-                    .user(user)
-                    .build();
+                    Project project = projectRepository.findById(projectId)
+                            .orElseThrow(() ->
+                                    new ResourceNotFoundException(
+                                            "Project",
+                                            projectId.toString()
+                                    )
+                            );
 
-            chatSessionRepository.save(chatSession);
-        }
+                    User user = userRepository.findById(userId)
+                            .orElseThrow(() ->
+                                    new ResourceNotFoundException(
+                                            "User",
+                                            userId.toString()
+                                    )
+                            );
 
-        return chatSession;
+                    ChatSession chatSession = ChatSession.builder()
+                            .id(chatSessionId)
+                            .project(project)
+                            .user(user)
+                            .build();
+
+                    ChatSession savedSession =
+                            chatSessionRepository.save(chatSession);
+
+                    log.info(
+                            "Chat session created for project: {}",
+                            projectId
+                    );
+
+                    return savedSession;
+                });
     }
-
-
-
-
-
-
-
-
-     //    private void parseAndSaveFiles(String fullResponse, UUID projectId) {
-////        String dummy = """
-////                <message> I'm going to read the file code </messag>
-////                <file path = "src/App.jsx">
-////                    import App from './App.jsx'
-////                    ......
-////                </file>
-////                <message> I'm going to read the file code </messag>
-////                <file path = "src/App.jsx">
-////                    import App from './App.jsx'
-////                    ......
-////                </file>
-////                """;
-//
-//        Matcher matcher = FILE_TAG_PATTERN.matcher(fullResponse);
-//        while (matcher.find()) {
-//            String filePath = matcher.group(1);
-//            String fileContent = matcher.group(2).trim();
-//
-//            projectFileService.saveFile(projectId, filePath, fileContent);
-//        }
-//    }
 }
-
-

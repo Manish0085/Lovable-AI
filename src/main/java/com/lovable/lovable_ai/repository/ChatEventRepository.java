@@ -2,11 +2,14 @@ package com.lovable.lovable_ai.repository;
 
 import com.lovable.lovable_ai.entity.ChatEvent;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
 import java.util.UUID;
 
-
-@Repository
+/**
+ * Repository for managing ChatEvent entities.
+ *
+ * Provides standard CRUD operations for chat events,
+ * including persistence, retrieval, deletion, and updates.
+ */
 public interface ChatEventRepository extends JpaRepository<ChatEvent, UUID> {
 }

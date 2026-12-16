@@ -59,3 +59,8 @@ minio:
   access-key: minioadmin
   secret-key: minioadmin123
   project-bucket: projects
+
+
+
+
+# docker run --name postgres -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=lovable -p 5432:5432 -d postgres:17
