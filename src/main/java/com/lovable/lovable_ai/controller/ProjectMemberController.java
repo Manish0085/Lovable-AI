@@ -47,7 +47,7 @@ public class ProjectMemberController {
                 .ok(projectMemberService.updateMemberRole(projectId, memberId, request));
     }
 
-    @PatchMapping("/{memberId}")
+    @DeleteMapping("/{memberId}")
     public ResponseEntity<Void> deleteMember(@PathVariable UUID projectId,
                                              @PathVariable UUID memberId) {
         projectMemberService.removeProjectMember(projectId);

@@ -14,10 +14,12 @@ import java.time.Instant;
 @Getter
 @AllArgsConstructor
 @RequiredArgsConstructor
+@Table(name = "chat_sessions")
 @Builder
+@Entity
 public class ChatSession {
 
-    @Enumerated
+    @EmbeddedId
     ChatSessionId id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

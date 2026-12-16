@@ -28,7 +28,7 @@ public class ChatMessage {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumns({
             @JoinColumn(name = "project_id", referencedColumnName = "project_id", nullable = false),
-            @JoinColumn(name = "user_id", referencedColumnName = "userId", nullable = false)
+            @JoinColumn(name = "user_id", referencedColumnName = "user_Id", nullable = false)
     })
     ChatSession chatSession;
 

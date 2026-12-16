@@ -15,8 +15,9 @@ import java.util.UUID;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
-@RequiredArgsConstructor
 @Builder
+@Entity
+@Table(name = "subscriptions")
 public class Subscription {
 
 

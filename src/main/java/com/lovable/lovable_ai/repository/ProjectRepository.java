@@ -40,21 +40,22 @@ public interface ProjectRepository extends JpaRepository<Project, UUID>
     Optional<Project> findAccessibleProjectById(@Param("projectId") UUID projectId,
                                                 @Param("userId") UUID uuid);
 
-    Optional<ProjectFile> findByProjectIdAndPath(UUID projectId, String filePath);
+
 
 
 
     @Query("""
-            SELECT p as project, pm.projectRole as role
-            FROM Project p
-            JOIN ProjectMember pm ON pm.project.id = p.id
-            WHERE p.id = :projectId
-                AND pm.userId = :userId
-                AND p.deletedAt IS NULL        
-                
-            """)
-    Optional<ProjectWithRole> findAccessibleProjectByIdWithRole(@Param("projectId") UUID projectId,
-                                                @Param("userId") UUID uuid);
+        SELECT p as project, pm.projectRole as role
+        FROM Project p
+        JOIN ProjectMember pm ON pm.project.id = p.id
+        WHERE p.id = :projectId
+            AND pm.id.userId = :userId
+            AND p.deletedAt IS NULL
+        """)
+    Optional<ProjectWithRole> findAccessibleProjectByIdWithRole(
+            @Param("projectId") UUID projectId,
+            @Param("userId") UUID userId
+    );
 
 
     interface ProjectWithRole {

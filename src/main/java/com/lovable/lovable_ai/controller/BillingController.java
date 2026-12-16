@@ -15,6 +15,7 @@ import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,6 +42,7 @@ public class BillingController {
 
     PaymentProcessor paymentProcessor;
 
+    @NonFinal
     @Value("stripe.webhook.secret")
     String webhookSecret;
 

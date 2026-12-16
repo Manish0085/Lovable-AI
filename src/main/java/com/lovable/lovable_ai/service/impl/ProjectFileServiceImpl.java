@@ -13,6 +13,7 @@ import io.minio.GetObjectArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import lombok.RequiredArgsConstructor;
+import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -35,6 +36,7 @@ public class ProjectFileServiceImpl implements ProjectFileService {
     private final ProjectFileRepository projectFileRepository;
     private MinioClient minioClient;
     private ProjectFileMapper projectFileMapper;
+
 
     @Value("${minio.project-bucket}")
     private String projectBucket;
@@ -93,7 +95,7 @@ public class ProjectFileServiceImpl implements ProjectFileService {
                             .build());
 
             // Saving the metadata
-            ProjectFile file = projectRepository.findByProjectIdAndPath(projectId, filePath)
+            ProjectFile file = projectFileRepository.findByIdAndPath(projectId, filePath)
                     .orElseGet(() -> ProjectFile.builder()
                             .project(project)
                             .path(cleanPath)

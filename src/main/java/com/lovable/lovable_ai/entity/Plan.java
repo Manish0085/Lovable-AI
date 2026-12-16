@@ -21,7 +21,7 @@ public class Plan {
     String name;
 
     @Column(unique = true)
-    String stripePriceId;
+    String stripePlanId;
     Integer maxProjects;
     Integer maxTokenPerDay;
     Integer maxPreviews;

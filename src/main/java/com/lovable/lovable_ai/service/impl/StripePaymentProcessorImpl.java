@@ -20,6 +20,7 @@ import com.stripe.param.checkout.SessionCreateParams;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -39,20 +40,21 @@ public class StripePaymentProcessorImpl implements PaymentProcessor {
     UserRepository userRepository;
     SubscriptionService subscriptionService;
 
-    @Value("${client.url}")
-    String frontendUrl;
+    @NonFinal
+//    @Value("${client.url:http://localhost:8080}")
+    String frontendUrl = "http://localhost:8080";
 
     @Override
     public CheckoutResponse createCheckoutSessionUrl(CheckoutRequest request) {
         Plan plan = planRepository.findById(request.planId())
-                .orElseThrow(() -> new ResourceNotFoundException("PLAN", "Plan with Id " + request.planId() + " not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("PLAN_NOT_FOUND", "Plan with Id " + request.planId() + " not found"));
         UUID userId = authUtil.getCurrentUserId();
         User user = getUser(userId);
         var params =
                 SessionCreateParams.builder()
                         .addLineItem(
                             SessionCreateParams.LineItem.builder()
-                                    .setPrice(plan.getStripePriceId())
+                                    .setPrice(plan.getStripePlanId())
                                     .setQuantity(1L)
                                     .build()
                         )

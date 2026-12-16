@@ -1,3 +1,4 @@
+
 package com.lovable.lovable_ai.mapper;
 
 import com.lovable.lovable_ai.dto.member.MemberResponse;
@@ -21,7 +22,7 @@ public interface ProjectMemberMapper {
     @Mapping(target = "username", source = "user.username")
     @Mapping(target = "name", source = "user.name")
     @Mapping(target = "avatarUrl", source = "user.avatarUrl")
-    @Mapping(target = "projectRole", source = "role")
-    @Mapping(target = "invitedAt", source = "createdAt")
+    @Mapping(target = "projectRole", source = "projectRole")
+    @Mapping(target = "invitedAt", source = "invitedAt")
     MemberResponse toProjectMemberResponseFromMember(ProjectMember projectMember);
 }

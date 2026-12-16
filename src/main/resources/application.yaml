@@ -1,5 +1,5 @@
 server:
-  port: 8090
+  port: 8080
 spring:
   application:
     name: lovable-ai
@@ -18,6 +18,9 @@ spring:
     username: ${DB_USERNAME:testUser}
     password: ${DB_PASSWORD:password}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-init-sql: SET TIME ZONE 'Asia/Kolkata'
+
 
   jpa:
     hibernate:

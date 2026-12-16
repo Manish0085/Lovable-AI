@@ -1,20 +1,20 @@
 package com.lovable.lovable_ai.entity;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
+import jakarta.persistence.Embeddable;
+import lombok.*;
 
 import java.io.Serializable;
 import java.util.UUID;
 
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ToString
+@EqualsAndHashCode
+@Embeddable
 public class ChatSessionId implements Serializable {
 
-
-    UUID projectId;
-    UUID userId;
+    private UUID projectId;
+    private UUID userId;
 }
